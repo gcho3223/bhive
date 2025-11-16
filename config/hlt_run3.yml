@@ -1,359 +1,387 @@
-bins_pt:
-- 15
-- 30  
-- 38  
-- 48  
-- 60  
-- 76  
-- 97  
-- 122  
-- 154  
-- 195  
-- 246
-- 400 
-- 1000  
+# ============================================================================
+# HLT Run3 B-tagging Configuration File
+# ============================================================================
+# 이 파일은 입자 물리학의 b-tagging(b 제트 식별) 모델을 위한 설정입니다.
+# b-tagging은 고에너지 입자 충돌에서 생성된 제트(jet) 중에서
+# bottom 쿼크가 포함된 제트를 찾아내는 중요한 기술입니다.
+#
+# 왜 중요한가? 
+# - 힉스 보존, 톱 쿼크 등 많은 중요한 입자들이 b 쿼크로 붕괴함
+# - 배경 잡음(QCD 등)에서 신호를 구분하는 데 필수적
+# ============================================================================
 
+# =========================
+# 1. 데이터 분석 구간 설정
+# =========================
+# pt(transverse momentum) 구간: 제트의 횡운동량을 여러 구간으로 나눔
+# 단위: GeV (기가전자볼트)
+# 왜 구간을 나누나? → 운동량에 따라 제트의 특성이 다르므로 별도 분석 필요
+bins_pt:
+- 15     # 15 GeV 이상 (낮은 에너지)
+- 30     # 30 GeV
+- 38     # 38 GeV  
+- 48     # 48 GeV
+- 60     # 60 GeV
+- 76     # 76 GeV
+- 97     # 97 GeV
+- 122    # 122 GeV
+- 154    # 154 GeV
+- 195    # 195 GeV
+- 246    # 246 GeV
+- 400    # 400 GeV
+- 1000   # 1000 GeV 이하 (높은 에너지)
+
+# eta(pseudorapidity) 구간: 제트가 빔 방향과 이루는 각도
+# eta = 0: 빔에 수직 방향
+# eta = ±2.5: 빔 방향에 가까움 (검출기 경계)
 bins_eta:
-- -2.5  
+- -2.5   # 빔 방향 (한쪽 끝)
 - -2.0  
 - -1.5  
 - -1.0  
 - -0.5  
-- 0.0  
+- 0.0    # 빔에 수직 (검출기 중앙)
 - 0.5  
 - 1.0  
 - 1.5  
 - 2.0  
-- 2.5  
+- 2.5    # 빔 방향 (반대쪽 끝)  
 
+# =========================
+# 2. 물리 프로세스 정의
+# =========================
+# 학습에 사용할 물리 프로세스들 (입자 충돌 종류)
+# 각 프로세스는 서로 다른 종류의 제트를 생성함
 processes:
-- "TT"
-- "QCD"
-- "DY"
-- "GluGlu"
-- "HTo2ZdTo2Mu2X"
-- "VBFH"
-- "ZprimeTo2Tau"
-- "WtoTauto3Mu"
-- "HTo2ZdTo2Mu2X"
+- "TT"              # Top-antitop 생성: b 쿼크가 많이 나옴 → b-tagging 신호
+- "QCD"             # Quantum Chromodynamics: 배경 잡음 (주로 light 제트)  
+- "DY"              # Drell-Yan: Z 보존을 통한 렙톤 쌍 생성
+- "GluGlu"          # 글루온-글루온 융합
+- "HTo2ZdTo2Mu2X"   # 힉스 붕괴 과정
+- "VBFH"            # Vector Boson Fusion Higgs
+- "ZprimeTo2Tau"    # Z' 보존의 타우 붕괴
+- "WtoTauto3Mu"     # W 보존의 타우-뮤온 붕괴
+- "HTo2ZdTo2Mu2X"   # 힉스 붕괴 (중복?)
 
+# =========================
+# 3. 프로세스별 선택 조건
+# =========================
+# TT 프로세스: Top-antitop 이벤트 조건
+# 왜 이 조건? → 고품질 b 제트 샘플을 얻기 위해
 TT:
- pt_min: 30
- pt_max: 1000 
- eta_min: -2.5
- eta_max: 2.5
+ pt_min: 30          # 최소 횡운동량: 30 GeV (너무 낮은 에너지 제트 제외)
+ pt_max: 1000        # 최대 횡운동량: 1000 GeV (매우 고에너지 제트 제외)
+ eta_min: -2.5       # 최소 eta: -2.5 (검출기 범위 내)
+ eta_max: 2.5        # 최대 eta: +2.5 (검출기 범위 내)
 
+# DY 프로세스: Drell-Yan 이벤트 조건
+# 동일한 조건 → 일관된 제트 품질 기준
 DY:
- pt_min: 30
+ pt_min: 30          # TT와 동일한 조건
  pt_max: 1000
  eta_min: -2.5
  eta_max: 2.5
 
+# =========================
+# 4. 데이터 파일 경로 정보
+# =========================
+
+# ROOT 파일 내에서 제트 정보가 저장된 트리(tree) 이름
+# 트리: 데이터베이스의 테이블 같은 개념
 treename:
-  "DeepJetNTupler/DeepJetvars"
+  "DeepJetNTupler/DeepJetvars"  # 제트 변수들이 저장된 위치
+
+# =========================
+# 5. 제트 전체 특성 (Global Features)
+# =========================
+
+# 각 제트 전체의 물리학적 성질들
+# 이 특성들은 제트 하나당 하나의 값을 가짐 (스칼라)
 
 global_features:
 - "jet_pt"
 - "jet_eta"
 - "jet_phi"
 - "jet_energy"
-- "jet_pt_corr"
-- "jet_mass"
-- "jet_mass_corr"
-- "jet_chf"
-- "jet_nhf"
-- "jet_phf"
-- "jet_elf"
-- "jet_muf"
-- "jet_ncand"
-- "jet_genmatch_lep_vis_pt"
-- "jet_genmatch_lep_pt"
-- "jet_genmatch_wnu_pt"
-- "jet_genmatch_pt"
+- "jet_pt_corr"               # 보정된 횡운동량 [GeV] → 검출기 효과를 보정한 더 정확한 pt값
+- "jet_mass"                  # 불변 질량 (Invariant mass) [GeV] → 제트를 구성하는 입자들의 총 질량
+- "jet_mass_corr"             # 보정된 불변 질량 [GeV] → 검출기 효과를 보정한 질량
+- "jet_chf"                   # Charged Hadron Fraction (0~1) → 전하를 가진 강입자의 에너지 비율 → b 제트는 보통 높은 값
+- "jet_nhf"                   # Neutral Hadron Fraction (0~1)   → 중성 강입자의 에너지 비율
+- "jet_phf"                   # Photon Fraction (0~1) → 광자의 에너지 비율
+- "jet_elf"                   # Electron Fraction (0~1) → 전자의 에너지 비율
+- "jet_muf"                   # Muon Fraction (0~1) → 뮤온의 에너지 비율 → b 제트는 렙톤 붕괴가 많아서 높을 수 있음
+- "jet_ncand"                 # Number of candidates (개수) → 제트 안에 있는 입자 후보의 총 개수
+# 생성자 수준(Generator level) 매칭 정보들
+# 실제 시뮬레이션에서 생성된 입자와의 매칭 정보
+- "jet_genmatch_lep_vis_pt"   # 가시적인 렙톤의 pt 매칭
+- "jet_genmatch_lep_pt"       # 렙톤 pt 매칭  
+- "jet_genmatch_wnu_pt"       # W→νμ 매칭
+- "jet_genmatch_pt"           # 전체 생성자 매칭 pt
+# =========================
+# 6. 전하 입자 후보 특성 (Charged Particle Flow Candidates)
+# =========================
+
+# 제트 안에 있는 전하를 가진 입자들의 세부 정보
+# 각 제트마다 여러 개의 입자 후보가 있음 (최대 50개까지 사용)
+# 이 정보들이 b-tagging의 핵심! 왜냐하면:
+# - b 쿼크는 무거워서 특별한 붕괴 패턴을 보임
+# - 트랙 정보로 입자의 충돌점에서의 거리를 측정 가능
+
 cpf_candidates:
-- "jet_pfcand_deta"
-- "jet_pfcand_dphi"
-- "jet_pfcand_pt_log"
-- "jet_pfcand_energy_log"
-- "jet_pfcand_charge"
-- "jet_pfcand_frompv"
-- "jet_pfcand_nlostinnerhits"
-- "jet_pfcand_track_chi2"
-- "jet_pfcand_track_qual"
-- "jet_pfcand_dz"
-- "jet_pfcand_dzsig"
-- "jet_pfcand_dxy"
-- "jet_pfcand_dxysig"
-- "jet_pfcand_etarel"
-- "jet_pfcand_pperp_ratio"
-- "jet_pfcand_ppara_ratio"
-- "jet_pfcand_trackjet_d3d"
-- "jet_pfcand_trackjet_d3dsig"
-- "jet_pfcand_trackjet_dist"
-- "jet_pfcand_trackjet_decayL"
-- "jet_pfcand_npixhits"
-- "jet_pfcand_nstriphits"
-- "jet_pfcand_pt"
-- "jet_pfcand_eta"
-- "jet_pfcand_phi"
-- "jet_pfcand_energy"
+# 위치 및 방향 정보
+- "jet_pfcand_deta"           # Delta eta: 제트 중심에서 입자까지의 eta 거리 → 입자가 제트 안에서 얼마나 떨어져 있나?
+- "jet_pfcand_dphi"           # Delta phi: 제트 중심에서 입자까지의 phi 거리  → 방위각 방향으로의 거리
+# 에너지 정보 (로그 스케일)
+- "jet_pfcand_pt_log"         # log(횡운동량): 넓은 범위의 pt를 효과적으로 표현
+- "jet_pfcand_energy_log"     # log(에너지): 넓은 범위의 에너지를 효과적으로 표현
+# 전기적 성질
+- "jet_pfcand_charge"         # 전하량: +1, 0, -1 (양성자, 중성자, 전자)
+# 충돌점 관련 정보 (매우 중요!)
+- "jet_pfcand_frompv"         # Primary Vertex에서 나온 입자인가? (0 or 1) → b 제트는 2차 꼭짓점에서 나오므로 0이 많을 수 있음
+# 트랙 품질 정보
+- "jet_pfcand_nlostinnerhits" # 내부 검출기에서 잃어버린 히트 개수   → 트랙 품질을 나타내는 지표
+- "jet_pfcand_track_chi2"     # 트랙 피팅의 카이제곱값            → 트랙이 얼마나 잘 재구성되었나?
+- "jet_pfcand_track_qual"     # 트랙 품질 점수                  → 좋은 트랙일수록 높은 값
+# 충돌점에서의 거리 (Impact Parameter) - b-tagging의 핵심!
+- "jet_pfcand_dz"             # z 방향 거리 [cm]               → 빔축 방향으로 충돌점에서 얼마나 떨어져 있나?
+- "jet_pfcand_dzsig"          # z 방향 거리의 유의도 (distance/uncertainty) → 측정 오차 대비 얼마나 확실히 떨어져 있나?
+- "jet_pfcand_dxy"            # xy 평면 거리 [cm]              → 빔에 수직한 평면에서의 거리
+- "jet_pfcand_dxysig"         # xy 방향 거리의 유의도             → b 제트는 이 값이 클 수 있음 (2차 꼭짓점 때문에)
+# 상대적 위치 정보
+- "jet_pfcand_etarel"         # 제트 대비 상대적 eta
+- "jet_pfcand_pperp_ratio"    # 수직 운동량 비율
+- "jet_pfcand_ppara_ratio"    # 평행 운동량 비율
+# 제트와 트랙의 3차원 거리 정보
+- "jet_pfcand_trackjet_d3d"      # 3차원 거리 [cm]
+- "jet_pfcand_trackjet_d3dsig"   # 3차원 거리의 유의도
+- "jet_pfcand_trackjet_dist"     # 트랙-제트 거리
+- "jet_pfcand_trackjet_decayL"   # 붕괴 길이→ b 쿼크의 수명과 관련!
+# 검출기 히트 정보
+- "jet_pfcand_npixhits"       # 픽셀 검출기 히트 개수 → 내부 검출기 정보 (정밀도 높음)
+- "jet_pfcand_nstriphits"     # 스트립 검출기 히트 개수 → 외부 검출기 정보
+# 기본 운동학 변수들 (절대값)
+- "jet_pfcand_pt"             # 횡운동량 [GeV]
+- "jet_pfcand_eta"            # Pseudorapidity
+- "jet_pfcand_phi"            # 방위각  
+- "jet_pfcand_energy"         # 에너지 [GeV]
+
+# =========================
+# 7. 2차 꼭짓점 특성 (Secondary Vertex Features)  
+# =========================
+# 2차 꼭짓점(SV): b-tagging의 핵심!
+# b 쿼크는 무거워서 충돌점에서 어느 정도 떨어진 곳에서 붕괴함
+# → 이 붕괴점을 "2차 꼭짓점"이라고 함
+# → 이 정보가 b 제트를 구분하는 가장 강력한 신호!
 vtx_features:
-- "jet_sv_deta"
-- "jet_sv_dphi"
-- "jet_sv_pt_log"
-- "jet_sv_mass"
-- "jet_sv_ntrack"
-- "jet_sv_chi2"
-- "jet_sv_dxy"
-- "jet_sv_dxysig"
-- "jet_sv_d3d"
-- "jet_sv_d3dsig"
-- "jet_sv_pt"
-- "jet_sv_eta"
-- "jet_sv_phi"
-- "jet_sv_energy"
+# 위치 정보  
+- "jet_sv_deta"               # Delta eta: 제트 중심에서 2차 꼭짓점까지의 eta 거리 → 2차 꼭짓점이 제트 안에서 어디에 위치하나?
+- "jet_sv_dphi"               # Delta phi: 제트 중심에서 2차 꼭짓점까지의 phi 거리
+# 운동학 정보
+- "jet_sv_pt_log"             # log(2차 꼭짓점의 횡운동량) → 2차 꼭짓점에서 나오는 입자들의 총 운동량
+- "jet_sv_mass"               # 2차 꼭짓점의 불변 질량 [GeV] → b 중간자의 질량과 관련 (약 5 GeV)
+# 꼭짓점 품질 정보
+- "jet_sv_ntrack"             # 2차 꼭짓점에 연결된 트랙 개수 → 많을수록 신뢰할 만한 꼭짓점
+- "jet_sv_chi2"               # 꼭짓점 피팅의 카이제곱값 → 트랙들이 한 점에 잘 모이는가?
+# 충돌점에서의 거리 (매우 중요!)
+- "jet_sv_dxy"                # xy 평면에서 1차 꼭짓점까지의 거리 [cm] → b 쿼크의 비행 거리! (보통 수 mm)
+- "jet_sv_dxysig"             # xy 거리의 유의도 (distance/uncertainty) → 측정 오차 대비 얼마나 확실히 떨어져 있나? → 3 이상이면 매우 유의미한 신호
+- "jet_sv_d3d"                # 3차원 거리 [cm] → 실제 물리적 비행 거리
+- "jet_sv_d3dsig"             # 3차원 거리의 유의도 → b-tagging의 가장 강력한 변수 중 하나!
+# 절대 운동학 변수들
+- "jet_sv_pt"                 # 횡운동량 [GeV] (로그 아닌 원래값)
+- "jet_sv_eta"                # Pseudorapidity
+- "jet_sv_phi"                # 방위각
+- "jet_sv_energy"             # 에너지 [GeV]
+
+# =========================
+# 8. 입자 후보 개수 설정
+# =========================
+# 각 제트에서 몇 개의 입자 후보를 사용할지 정하는 중요한 설정
+# 너무 많으면 → 계산 시간 증가, 잡음 증가
+# 너무 적으면 → 정보 손실
+n_cpf_candidates: 50          # Charged PF 후보: 최대 50개 → 전하를 가진 입자들 (트랙 정보 있음) → b-tagging에 가장 중요한 정보
+
+n_npf_candidates: 0           # Neutral PF 후보: 0개 (사용 안 함) → 중성 입자들 (광자, 중성 강입자) → 이 모델에서는 제외
+
+n_vtx_candidates: 5           # Secondary Vertex 후보: 최대 5개 → 한 제트에 여러 2차 꼭짓점이 있을 수 있음 → 복잡한 b 중간자 붕괴 사슬 때문
 
 
-n_cpf_candidates: 50
-n_npf_candidates: 0
-n_vtx_candidates: 5
-
-
+# =========================
+# 9. 클래스 정의 (Truth Labels)
+# =========================
+# 이 섹션이 가장 중요! 각 제트를 어떤 클래스로 분류할지 정의
+# 
+# 작동 원리:
+# - 각 조건들은 AND로 연결 (모든 조건을 만족해야 함)
+# - 리스트 안의 값들은 OR로 연결 (하나만 만족하면 됨)
+#
+# 물리학적 배경:
+# - jet_*flav: 제트와 매칭된 입자의 종류 (PDG ID 기준)
+#   * 0: 매칭 없음
+#   * ±1,±2,±3: up, down, strange 쿼크
+#   * ±4: charm 쿼크  
+#   * ±5: bottom 쿼크
+#   * ±11: 전자, ±13: 뮤온, ±15: 타우
+#   * ±21: 글루온
+#
+# - is* 변수들: 각 클래스에 속하는지 미리 계산된 플래그
 truths:
-  label_b: 
-    # every item is connected with an AND!
-    - jet_muflav:
+  # ===================================
+  # B 제트 클래스들 (Bottom 쿼크 포함)
+  # ===================================
+  label_b:                        # 기본 b 제트
+    # 모든 조건이 AND로 연결됨!
+    - jet_muflav:                 # 뮤온 매칭이 없어야 함
+      - 0                         # (렙톤 붕괴가 아닌 강입자 붕괴)
+    - jet_elflav:                 # 전자 매칭이 없어야 함  
       - 0
-    - jet_elflav:
+    - jet_tauflav:                # 타우 매칭이 없어야 함
       - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
+    - jet_genmatch_hflav:         # 생성자 수준에서 heavy flavor = 5 (bottom)
       - 5
-    - jet_hflav:
-      - 5
-    - jet_genmatch_pt:
+    - jet_hflav:                  # 재구성 수준에서도 heavy flavor = 5
+      - 5  
+    - jet_genmatch_pt:            # 매칭된 입자의 pt > 0 (유효한 매칭)
       - {">": 0}
-    - isB:
+    - isB:                        # B 제트 플래그가 켜져 있어야 함
       - 1
-  label_gbb: 
-    # every item is connected with an AND!
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 5
-    - jet_hflav:
-      - 5
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isGBB:
-      - 1
-  label_bb: 
-    # every item is connected with an AND!
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 5
-    - jet_hflav:
-      - 5
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isBB:
-      - 1
-  label_leptonicb: 
-    # every item is connected with an AND!
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 5
-    - jet_hflav:
-      - 5
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isLeptonicB:
-      - 1
-  label_leptonicbc: 
-    # every item is connected with an AND!
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 5
-    - jet_hflav:
-      - 5
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isLeptonicB_C:
-      - 1
-  label_c:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 4
-    - jet_hflav:
-      - 4
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isC:
-      - 1
-  label_gcc:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 4
-    - jet_hflav:
-      - 4
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isGCC:
-      - 1
-  label_cc:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 4
-    - jet_hflav:
-      - 4
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isCC:
-      - 1
-  label_ud:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 0
-    - jet_hflav: 
-      - 0
-    - jet_genmatch_pflav: 
-       # every item is connected with an OR!
-       - -3
-       - -2
-       - -1
-       - 0
-       - 1
-       - 2
-       - 3
-    - jet_pflav: 
-       # every item is connected with an OR!
-       - -3
-       - -2
-       - -1
-       - 0
-       - 1
-       - 2
-       - 3
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isUD:
-      - 1
-  label_s:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 0
-    - jet_hflav: 
-      - 0
-    - jet_genmatch_pflav: 
-       # every item is connected with an OR!
-       - -3
-       - -2
-       - -1
-       - 0
-       - 1
-       - 2
-       - 3
-    - jet_pflav: 
-       # every item is connected with an OR!
-       - -3
-       - -2
-       - -1
-       - 0
-       - 1
-       - 2
-       - 3
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isS:
-      - 1
-  label_g:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 0
-    - jet_genmatch_hflav:
-      - 0
-    - jet_hflav:
-      - 0
-    - jet_genmatch_pflav:
-      - -21
-      - 21
-    - jet_pflav:
-      - -21 
-      - 21
-    - jet_genmatch_pt:
-      - {">": 0}
-    - isG:
-      - 1
-  label_taup:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 1
-    - jet_taucharge:
-      - {">": 0}
-    - jet_genmatch_lep_vis_pt:
-      - {">": 0}
-  label_taum:
-    - jet_muflav:
-      - 0
-    - jet_elflav:
-      - 0
-    - jet_tauflav:
-      - 1
-    - jet_taucharge:
-      - {"<": 0}
-    - jet_genmatch_lep_vis_pt:
-      - {">": 0}
+  label_gbb:                     # GSP(Gluon Splitting) bb̄ 제트
+    # 글루온이 bb̄ 쌍으로 분리되어 생성된 b 제트
+    - jet_muflav: [0]            # 렉톤 붕괴 없음
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [5]    # bottom 쿼크
+    - jet_hflav: [5]
+    - jet_genmatch_pt: [{">": 0}]
+    - isGBB: [1]                 # GSP bb̄ 플래그
 
+  label_bb:                      # bb̄ 제트 (일반적인 bb 쌍)
+    # 하나의 제트 안에 두 개의 b 쿼크가 있는 경우
+    - jet_muflav: [0]
+    - jet_elflav: [0] 
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [5]
+    - jet_hflav: [5]
+    - jet_genmatch_pt: [{">": 0}]
+    - isBB: [1]
+
+  label_leptonicb:               # 렙톤 붕괴를 포함한 b 제트
+    # b → l + νl + X (세미렙톤 붕괴)
+    - jet_muflav: [0]            # 하지만 여기서는 렙톤 매칭 없음 조건
+    - jet_elflav: [0]            # (복잡한 분류 로직)
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [5]
+    - jet_hflav: [5]
+    - jet_genmatch_pt: [{">": 0}]
+    - isLeptonicB: [1]
+
+  label_leptonicbc:              # b-c 연쇄 렙톤 붕괴
+    # b → c → l + νl + X (연쇄 붕괴)
+    - jet_muflav: [0]
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [5]
+    - jet_hflav: [5] 
+    - jet_genmatch_pt: [{">": 0}]
+    - isLeptonicB_C: [1]
+
+  # ===================================
+  # C 제트 클래스들 (Charm 쿼크 포함)
+  # ===================================
+  label_c:                       # 기본 c 제트
+    # b 제트와 비슷하지만 더 가벼움 (수명이 짧음)
+    - jet_muflav: [0]            # 렙톤 붕괴 없음
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [4]    # heavy flavor = 4 (charm)
+    - jet_hflav: [4]
+    - jet_genmatch_pt: [{">": 0}]
+    - isC: [1]                   # C 제트 플래그
+  label_gcc:                     # GSP cc̄ 제트 (글루온 분리로 생성된 c 쌍)
+    - jet_muflav: [0]
+    - jet_elflav: [0]
+    - jet_tauflav: [0] 
+    - jet_genmatch_hflav: [4]    # charm 쿼크
+    - jet_hflav: [4]
+    - jet_genmatch_pt: [{">": 0}]
+    - isGCC: [1]
+
+  label_cc:                      # cc̄ 제트 (c 쌍)
+    - jet_muflav: [0]
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [4]
+    - jet_hflav: [4] 
+    - jet_genmatch_pt: [{">": 0}]
+    - isCC: [1]
+
+  # ===================================
+  # Light 제트 클래스들 (가벼운 쿼크)
+  # ===================================
+  label_ud:                      # Up/Down 쿼크 제트
+    # 가장 가벼운 쿼크들 → b-tagging에서 배경
+    - jet_muflav: [0]            # 렙톤 매칭 없음
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [0]    # heavy flavor 없음
+    - jet_hflav: [0]
+    - jet_genmatch_pflav:        # parton flavor (OR 조건)
+       [-3, -2, -1, 0, 1, 2, 3]  # strange, down, up 및 안티쿼크들
+    - jet_pflav: 
+       [-3, -2, -1, 0, 1, 2, 3]
+    - jet_genmatch_pt: [{">": 0}]
+    - isUD: [1]
+
+  label_s:                       # Strange 쿼크 제트  
+    # up/down보다 약간 무겁지만 여전히 light
+    - jet_muflav: [0]
+    - jet_elflav: [0]
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [0]
+    - jet_hflav: [0]
+    - jet_genmatch_pflav: 
+       [-3, -2, -1, 0, 1, 2, 3]  # 동일한 범위지만 isS 플래그로 구분
+    - jet_pflav: 
+       [-3, -2, -1, 0, 1, 2, 3]
+    - jet_genmatch_pt: [{">": 0}]
+    - isS: [1]
+
+  label_g:                       # 글루온 제트
+    # 강력의 매개입자 → QCD 배경의 주요 성분
+    - jet_muflav: [0]
+    - jet_elflav: [0] 
+    - jet_tauflav: [0]
+    - jet_genmatch_hflav: [0]    # heavy flavor 없음
+    - jet_hflav: [0]
+    - jet_genmatch_pflav: [-21, 21]  # 글루온 PDG ID
+    - jet_pflav: [-21, 21]
+    - jet_genmatch_pt: [{">": 0}]
+    - isG: [1]
+
+  # ===================================  
+  # 타우 제트 클래스들
+  # ===================================
+  label_taup:                    # 양전하 타우 제트
+    # 타우 렙톤의 강입자 붕괴 → 제트처럼 보임
+    - jet_muflav: [0]            # 뮤온 붕괴 아님
+    - jet_elflav: [0]            # 전자 붕괴 아님  
+    - jet_tauflav: [1]           # 타우 매칭 있음
+    - jet_taucharge: [{">": 0}]  # 양전하
+    - jet_genmatch_lep_vis_pt: [{">": 0}]  # 가시적인 타우 생성물
+
+  label_taum:                    # 음전하 타우 제트
+    # 반타우 렙톤의 강입자 붕괴
+    - jet_muflav: [0]
+    - jet_elflav: [0]
+    - jet_tauflav: [1]           # 타우 매칭 있음
+    - jet_taucharge: [{"<": 0}]  # 음전하
+    - jet_genmatch_lep_vis_pt: [{">": 0}]
+
+# =========================
+# 10. 기준 플레이버 설정  
+# =========================
+# ROC 곡선 계산 시 기준이 되는 클래스
+# 보통 찾고자 하는 신호(b 제트)를 기준으로 설정
 reference_flavour:
-  "label_b"
+  "label_b"                      # b 제트를 기준으로 성능 평가

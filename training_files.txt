@@ -1,0 +1,2 @@
+/eos/user/g/gcho/training-samples/hlt/out_QCD_2000_test.root
+/eos/user/g/gcho/training-samples/hlt/out_TT_1.root

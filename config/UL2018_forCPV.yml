@@ -1,0 +1,258 @@
+# ============================================================================
+# UL2018 CP Violation Analysis Configuration File 
+# ============================================================================
+# 이 파일은 UL2018 MC ttbar 데이터를 사용한 CP violation 분석을 위한 설정입니다.
+# 목적:
+# - UL2018 NanoAOD 구조에 맞게 최적화
+# - ttbar → dilepton 이벤트에서 CP violation 관측량 분석
+# - b-tagging 정보와 event-level 정보 결합
+# ============================================================================
+
+# =========================
+# 1. 데이터 분석 구간 설정
+# =========================
+# pt(transverse momentum) 구간: 제트의 횡운동량을 여러 구간으로 나눔
+# 단위: GeV (기가전자볼트)
+# 왜 구간을 나누나? → 운동량에 따라 제트의 특성이 다르므로 별도 분석 필요
+bins_pt:
+- 15     # 15 GeV 이상 (낮은 에너지)
+- 30     # 30 GeV
+- 38     # 38 GeV  
+- 48     # 48 GeV
+- 60     # 60 GeV
+- 76     # 76 GeV
+- 97     # 97 GeV
+- 122    # 122 GeV
+- 154    # 154 GeV
+- 195    # 195 GeV
+- 246    # 246 GeV
+- 400    # 400 GeV
+- 1000   # 1000 GeV 이하 (높은 에너지)
+
+# eta(pseudorapidity) 구간: 제트가 빔 방향과 이루는 각도
+# eta = 0: 빔에 수직 방향
+# eta = ±2.5: 빔 방향에 가까움 (검출기 경계)
+bins_eta:
+- -2.5   # 빔 방향 (한쪽 끝)
+- -2.0  
+- -1.5  
+- -1.0  
+- -0.5  
+- 0.0    # 빔에 수직 (검출기 중앙)
+- 0.5  
+- 1.0  
+- 1.5  
+- 2.0  
+- 2.5    # 빔 방향 (반대쪽 끝)  
+
+# =========================
+# 2. 물리 프로세스 정의
+# =========================
+# UL2018 ttbar dilepton 분석에 사용할 프로세스들
+# CP violation 관측량 측정을 위한 주요 프로세스
+processes:
+- "TTTo2L2Nu"       # ttbar → dilepton + 2 neutrinos (주요 신호)
+- "DYJetsToLL"      # Drell-Yan → lepton pairs (주요 배경)
+- "TTToSemiLeptonic" # ttbar → semileptonic (배경)
+- "WJetsToLNu"      # W + jets (배경)
+
+# =========================
+# 3. 프로세스별 선택 조건
+# =========================
+# UL2018 NanoAOD 제트 선택 조건
+# 모든 프로세스에 동일한 품질 기준 적용
+TTTo2L2Nu:
+ pt_min: 30          # NanoAOD Jet_pt > 20 GeV
+ pt_max: 1000        # 최대 횡운동량
+ eta_min: -2.4       # NanoAOD 검출기 범위
+ eta_max: 2.4        # CMS tracker 범위
+
+DYJetsToLL:
+ pt_min: 30          # 동일한 조건
+ pt_max: 1000
+ eta_min: -2.4
+ eta_max: 2.4
+
+# =========================
+# 4. 데이터 파일 경로 정보
+# =========================
+# ROOT 파일 내에서 이벤트 정보가 저장된 트리(tree) 이름
+# NanoAOD 표준 구조 사용
+treename:
+  "Events"  # NanoAOD 표준 트리 이름
+
+# =========================
+# 4.1 NanoAOD 키 매핑 및 Processor 설정
+# =========================
+# b-hive 기본값과 NanoAOD 브랜치 이름 매핑
+pt_key: "Jet_pt"      # NanoAOD: Jet_pt (기본값: jet_pt)
+eta_key: "Jet_eta"    # NanoAOD: Jet_eta (기본값: jet_eta)
+
+# NanoAOD 전용 processor 사용 (가변 길이 배열 처리)
+processor: "NanoAODProcessor"
+
+# =========================
+# 5. 제트 전체 특성 (Global Features)  
+# =========================
+# NanoAOD 표준 제트 변수들
+# UL2018에서 사용 가능한 기본 제트 특성들
+global_features:
+- "Jet_pt"                    # 횡운동량 [GeV] - 제트의 가장 기본적인 변수
+- "Jet_eta"                   # Pseudorapidity - 제트의 각도 정보
+- "Jet_phi"                   # 방위각 [라디안] - 제트의 방향 정보
+- "Jet_mass"                  # 불변 질량 [GeV] - 제트의 질량
+- "Jet_area"                  # 제트 면적 - 클러스터링 알고리즘에서 계산된 면적
+- "Jet_nConstituents"         # 제트 구성요소 개수 - 제트를 만드는 입자 개수
+- "Jet_nElectrons"            # 제트 내 전자 개수
+- "Jet_nMuons"                # 제트 내 뮤온 개수
+# PF ID 관련 변수들 (Particle Flow 품질 정보)
+- "Jet_chHEF"                 # Charged Hadron Energy Fraction
+- "Jet_neHEF"                 # Neutral Hadron Energy Fraction  
+- "Jet_chEmEF"                # Charged EM Energy Fraction
+- "Jet_neEmEF"                # Neutral EM Energy Fraction
+- "Jet_muEF"                  # Muon Energy Fraction
+# b-tagging 관련 기본 정보
+- "Jet_btagDeepFlavB"         # DeepJet b-tagging discriminator (0~1)
+- "Jet_btagDeepB"             # DeepCSV b-tagging discriminator (0~1)
+# Event-level 정보 (CPV 분석용)
+- "nJet"                      # 이벤트당 제트 개수
+- "MET_pt"                    # Missing ET [GeV] - 뉴트리노 정보
+- "MET_phi"                   # Missing ET 방향
+
+# =========================
+# 6. 전하 입자 후보 특성 (Charged Particle Flow Candidates)
+# =========================
+# NanoAOD 제한사항: 개별 PF candidate 정보는 기본적으로 저장되지 않음
+# 해결 방안:
+# 1. FatJet 서브젯 정보 사용 (있는 경우)
+# 2. 커스텀 NanoAOD 브랜치 사용 (분석팀에서 추가한 경우)  
+# 3. Jet-level 정보만으로 분석 진행
+# 
+# 현재는 빈 배열로 두고, 실제 데이터 확인 후 수정 필요
+
+cpf_candidates: []
+# 만약 커스텀 브랜치가 있다면 다음과 같이 수정:
+# cpf_candidates:
+# - "Jet_PFCand_deta"           # 커스텀 브랜치 예시
+# - "Jet_PFCand_dphi" 
+# - "Jet_PFCand_pt"
+# 등등...
+
+# =========================
+# 7. 2차 꼭짓점 특성 (Secondary Vertex Features)  
+# =========================
+
+# NanoAOD SV 정보 (있는 경우에만)
+# UL2018에서 SV 컬렉션이 있다면 사용 가능
+
+vtx_features: []
+# 만약 SV 컬렉션이 있다면:
+# vtx_features:
+# - "SV_dlen"                   # 2차 꼭짓점 비행 거리 [cm]
+# - "SV_dlenSig"                # 비행 거리의 유의도
+# - "SV_dxy"                    # xy 평면 거리 [cm]  
+# - "SV_dxySig"                 # xy 거리 유의도
+# - "SV_pAngle"                 # 제트와 SV 사이 각도
+# - "SV_chi2"                   # 꼭짓점 피팅 chi2
+# - "SV_eta"                    # SV pseudorapidity
+# - "SV_mass"                   # SV 불변 질량 [GeV]
+# - "SV_ndof"                   # 자유도
+# - "SV_phi"                    # SV 방위각
+# - "SV_pt"                     # SV 횡운동량 [GeV]
+# - "SV_x"                      # x 좌표 [cm]
+# - "SV_y"                      # y 좌표 [cm]  
+# - "SV_z"                      # z 좌표 [cm]
+
+# ⚠️  주의: 실제 데이터 구조 확인 필요!
+# UL2018 NanoAOD에서 SV 컬렉션 존재 여부와 
+# Jet과의 매칭 방법을 확인해야 함
+
+# =========================
+# 8. 입자 후보 개수 설정
+# =========================
+# NanoAOD 구조에 맞게 조정
+
+# PF candidate 정보가 없으므로 0으로 설정
+n_cpf_candidates: 0           # Charged PF 후보: 0개 (NanoAOD 기본값에 없음)
+n_npf_candidates: 0           # Neutral PF 후보: 0개 (NanoAOD 기본값에 없음)  
+n_vtx_candidates: 0           # Secondary Vertex 후보: 0개 (확인 필요)
+
+# ⚠️  참고: 
+# - PF candidate와 SV 정보를 사용하려면 커스텀 NanoAOD 필요
+# - 또는 Jet-level 정보만으로 간단한 모델 구성
+# - 실제 데이터 구조 확인 후 값 조정
+
+
+# =========================
+# 9. 클래스 정의 (Truth Labels)  
+# =========================
+# NanoAOD 표준 변수를 사용한 제트 분류
+# 
+# 주요 변수:
+# - Jet_hadronFlavour: 강입자 수준 flavor (PDG ID)
+#   * 0: light flavor (u, d, s, g)
+#   * 4: charm  
+#   * 5: bottom
+# - Jet_partonFlavour: 파톤 수준 flavor
+# - Jet_genJetIdx: generator jet 매칭 (-1 = 매칭 없음)
+#
+# CP violation 분석을 위한 간단한 분류:
+truths:
+  # ===================================
+  # 기본 제트 분류 (NanoAOD hadronFlavour 기반)
+  # ===================================
+  
+  label_b:                       # B 제트 (bottom 쿼크)
+    # ttbar 이벤트에서 가장 중요한 클래스
+    - Jet_hadronFlavour: [5]     # hadron flavor = 5 (bottom)
+    - Jet_genJetIdx: 
+       [{">": -1}]               # valid generator jet 매칭 필요
+
+  label_c:                       # C 제트 (charm 쿼크)  
+    # ttbar에서 때때로 나타나는 heavy flavor
+    - Jet_hadronFlavour: [4]     # hadron flavor = 4 (charm)
+    - Jet_genJetIdx: 
+       [{">": -1}]               # valid generator jet 매칭
+
+  label_light:                   # Light 제트 (u, d, s, g)
+    # QCD 배경 및 기타 light flavor 제트들
+    - Jet_hadronFlavour: [0]     # hadron flavor = 0 (light)  
+    - Jet_genJetIdx:
+       [{">": -1}]               # valid generator jet 매칭
+
+  # ===================================
+  # CPV 분석용 추가 분류 (선택사항)
+  # ===================================
+  
+  # 만약 CPV observables이 있다면:
+  # label_cpv_positive:           # CP violation O1 > 0
+  #   - O1_observable: [{">": 0}]  # 커스텀 observable
+  #   - Jet_hadronFlavour: [5]    # b 제트에만 적용
+  
+  # label_cpv_negative:           # CP violation O1 < 0  
+  #   - O1_observable: [{"<": 0}]
+  #   - Jet_hadronFlavour: [5]
+
+# =========================
+# 10. 기준 플레이버 설정  
+# =========================
+# ROC 곡선 계산 시 기준이 되는 클래스
+# ttbar dilepton 분석에서는 b 제트가 주요 신호
+reference_flavour:
+  "label_b"                      # b 제트를 기준으로 성능 평가
+
+# =========================
+# 11. 추가 설정 (CPV 분석용)
+# =========================
+
+# Global custom features (필요시 추가)
+global_custom_features: []
+# 예시: 
+# global_custom_features:
+# - jet_energy_log: "np.where(np.isnan(np.log(Jet_energy)), -1e3, np.log(Jet_energy))"
+# - MET_significance: "MET_pt / np.sqrt(MET_sumEt)"
+
+# 분석별 특별 설정
+analysis_type: "cpv_ttbar"       # CP violation ttbar 분석 
+data_era: "UL2018"               # Ultra Legacy 2018
+center_of_mass_energy: 13        # TeV
